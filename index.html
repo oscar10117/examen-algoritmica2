@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmos en acción · Proyecto final Algorítmica II</title>
+<style>
+/* PALETA: petróleo de base y un color para cada pestaña */
+:root{
+  --petroleo:#12343b; --fondo:#eef4f1; --papel:#fffdf7; --borde:#c9dbd5; --mostaza:#f2b134; --suave:#4b6a70;
+  --tema:#d1495b; --tema-oscuro:#9e2f40; --tema-suave:#fbe3e4;   /* red social: frambuesa */
+}
+body[data-tema=lectura]{--tema:#1f8a78;--tema-oscuro:#145e52;--tema-suave:#d9efe9}
+body[data-tema=terreno]{--tema:#c8641e;--tema-oscuro:#8f4310;--tema-suave:#fae6d3}
+
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--petroleo);font-family:"Trebuchet MS","Segoe UI",sans-serif}
+
+/* ---------- Cabecera y pestañas ---------- */
+header{background:var(--petroleo);color:#fff;padding:16px 20px 0;border-bottom:6px solid var(--tema)}
+header>*{max-width:1280px;margin-left:auto;margin-right:auto}
+.titulo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:1.7rem}
+h1 small{display:block;font-size:.85rem;font-weight:400;color:var(--mostaza)}
+h3{margin:0 0 8px;font-size:1rem}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 32px}
+.fila,form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+
+/* ---------- Botones ---------- */
+button{font:inherit;font-weight:700;padding:9px 18px;border-radius:999px;cursor:pointer;
+  border:2px solid var(--tema);background:var(--papel);color:var(--tema-oscuro);transition:transform .1s,background .2s}
+button:hover:not(:disabled){background:var(--tema-suave);transform:translateY(-1px)}
+button:disabled{opacity:.35;cursor:default}
+button.primario{background:var(--tema);border-color:var(--tema);color:#fff;box-shadow:0 4px 0 var(--tema-oscuro)}
+button.primario:hover:not(:disabled){background:var(--tema-oscuro)}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+button:focus-visible,input:focus,select:focus,summary:focus-visible{outline:3px solid var(--mostaza);outline-offset:1px}
+button.claro{background:transparent;color:#fff;border-color:#8fb3ac;padding:7px 16px}
+button.claro:hover:not(:disabled){background:#24515a}
+button.mini{padding:1px 9px;font-size:.9rem;border-width:1px}
+
+nav button{border:0;border-radius:12px 12px 0 0;background:#24515a;color:#dcebe7;padding:11px 18px}
+nav button:hover:not(:disabled){background:#2f646e}
+nav button.activo,nav button.activo:hover:not(:disabled){background:var(--tema);color:#fff}
+
+input,select{font:inherit;padding:8px 12px;border:2px solid var(--borde);border-radius:10px;background:var(--papel);color:var(--petroleo)}
+input[type=number]{width:90px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--mostaza)}
+label{font-size:.92rem}
+
+/* ---------- Tarjetas, datos y tablas ---------- */
+.ficha{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:var(--papel);border:1px solid var(--borde);border-radius:14px;padding:4px 16px}
+.ficha span{background:var(--tema-suave);color:var(--tema-oscuro);font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:999px}
+.tarjeta{background:var(--papel);border:1px solid var(--borde);border-radius:14px;padding:10px 16px;margin:12px 0}
+.controles{padding:2px 16px}
+.doble{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.doble .tarjeta{margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--papel);border:1px solid var(--borde);border-top:4px solid var(--tema);border-radius:12px;padding:8px 14px}
+.stat small{display:block;color:var(--suave);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.stat b{display:block;font-size:1.55rem;color:var(--tema-oscuro);line-height:1.25}
+.stat em{font-style:normal;font-size:.78rem;color:var(--suave)}
+.ayuda{font-size:.9rem;background:var(--tema-suave);border-left:5px solid var(--tema);border-radius:8px;padding:8px 12px}
+.alerta{background:#fde8e8;border-left:5px solid #c0152f;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:.92rem}
+.leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;margin:8px 2px;color:var(--suave)}
+.lin{display:inline-block;width:34px;border-top:3px solid #9aa0b8;vertical-align:middle;margin-right:6px}
+.lin.punteada{border-top:3px dashed #d1495b}
+
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:5px 8px;border-bottom:1px solid var(--borde);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--suave);font-size:.75rem;text-transform:uppercase}
+tr.activa{background:var(--tema-suave);font-weight:700}
+.si{color:#1f8a78;font-weight:700}.no{color:#c0152f;font-weight:700}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid #1c203333;margin:2px;font-size:.85rem;color:#1c2033}
+.grupo{margin:6px 0}
+ul.bitacora{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto;font-size:.88rem}
+ul.bitacora li{padding:4px 0;border-bottom:1px dashed var(--borde)}
+details.defensa summary{cursor:pointer;font-weight:700;padding:4px 0}
+details.defensa ul{margin:6px 0 8px;padding-left:20px;font-size:.92rem}
+details.defensa li{margin:4px 0}
+
+canvas{display:block;width:100%;background:var(--papel);border:3px solid var(--tema);border-radius:16px;touch-action:none}
+#cRed{cursor:default}
+#cTerreno{cursor:crosshair}
+
+/* ---------- Reproductor ---------- */
+#panel{background:var(--petroleo);color:#fff;border-radius:16px;padding:2px 18px 6px;margin-top:14px}
+#explicacion{min-height:2.6em;font-size:1.1rem}
+#contador{color:var(--mostaza);font-weight:700}
+#panel button:not(.primario){background:transparent;color:#fff;border-color:#8fb3ac}
+#panel button:hover:not(:disabled):not(.primario){background:#24515a}
+#panel select{background:#24515a;color:#fff;border-color:#8fb3ac;padding:6px 10px}
+#barra{flex:1 1 140px;min-width:100px}
+
+/* ---------- Plan de lectura ---------- */
+#rango{margin:14px 0;font-weight:700}
+.pista{position:relative;height:16px;background:var(--borde);border-radius:8px;margin:8px 0}
+.pista div{position:absolute;top:0;height:16px;background:var(--mostaza);border-radius:8px;transition:all .5s}
+.dia{display:flex;align-items:center;gap:4px;margin:8px 0}
+.dia b{width:64px}
+.cap{background:var(--tema);color:#fff;border-radius:8px;padding:10px 2px;text-align:center;font-size:.8rem;overflow:hidden;white-space:nowrap}
+.extra .cap{background:#d1495b}
+
+/* ---------- Dos columnas: animación y código ---------- */
+.columnas{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:950px){.columnas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.doble{grid-template-columns:1fr}}
+aside{position:sticky;top:14px;background:#0d262c;border-radius:16px;overflow:hidden}
+.barra{background:var(--tema);color:#fff;font-weight:700;padding:9px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.barra div{display:flex;gap:6px}
+.barra button{padding:3px 12px;font-size:.8rem;background:#ffffff22;color:#fff;border-color:#ffffff88}
+.barra button:hover:not(:disabled){background:#ffffff55}
+#codigo{position:relative;margin:0;padding:12px 0;max-height:72vh;overflow:auto;color:#cfe3de;font:13px/1.65 Consolas,"Courier New",monospace;white-space:pre-wrap}
+#codigo div{padding:0 16px 0 calc(8px + 2.4em + 10px);text-indent:calc(-2.4em - 10px);border-left:4px solid transparent}
+#codigo div::before{content:attr(data-n);display:inline-block;width:2.4em;margin-right:10px;text-align:right;color:#6f8f89}
+#codigo div.activa{background:#f2b13433;border-left-color:var(--mostaza);color:#fff}
+.compilar{padding:10px 16px;font:12px Consolas,"Courier New",monospace;color:#9fc3bb;border-top:1px solid #ffffff22}
+
+/* ---------- Aviso flotante y ventana de ayuda ---------- */
+#aviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--petroleo);color:#fff;padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:20;border:2px solid var(--mostaza)}
+#aviso.ver{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:18px;max-width:680px;width:calc(100% - 32px);padding:22px 26px;color:var(--petroleo);background:var(--papel);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#12343bcc}
+dialog h2{margin-top:0}
+kbd{background:var(--fondo);border:1px solid var(--borde);border-bottom-width:3px;border-radius:6px;padding:1px 8px;font:inherit;font-size:.85rem}
+</style>
+</head>
+<body data-tema="red">
+<header>
+<div class="titulo">
+  <h1>Algoritmos en acción<small>Proyecto final · Algorítmica II · UPB</small></h1>
+  <button id="btnAyuda" class="claro">? Ayuda y atajos</button>
+</div>
+<nav>
+  <button data-tab="red" class="activo">1 · Red social (Union Find)</button>
+  <button data-tab="lectura">2 · Plan de lectura (Búsqueda binaria)</button>
+  <button data-tab="terreno">3 · Terreno (Geometría)</button>
+</nav>
+</header>
+<main>
+
+<div class="columnas">
+<div class="principal">
+
+<!-- ============ PESTAÑA 1: RED SOCIAL ============ -->
+<section id="red">
+  <div class="ficha"><p><b>Red social.</b> ¿Dos personas están conectadas? ¿Cuántos grupos hay?</p><span>Union Find · casi constante</span></div>
+  <div class="stats" id="statsRed"></div>
+
+  <div class="tarjeta controles">
+    <form id="fPersona">
+      <input id="nombre" placeholder="Nombre de la persona" maxlength="12" required>
+      <button class="primario">Agregar persona</button>
+    </form>
+    <div class="fila">
+      <select id="p1" aria-label="Persona 1"></select><span>↔</span><select id="p2" aria-label="Persona 2"></select>
+      <button id="amistad" class="primario">Hacer amigos</button>
+      <button id="consultar">¿Están conectados?</button>
+    </div>
+    <div class="fila">
+      <select id="ejemploRed" aria-label="Ejemplo">
+        <option value="seis">Ejemplo: 6 personas sin amigos</option>
+        <option value="comunidades">Ejemplo: 8 personas, 3 comunidades</option>
+        <option value="vacio">Red vacía</option>
+      </select>
+      <button id="reiniciarRed">Reiniciar</button>
+    </div>
+  </div>
+
+  <p class="ayuda" id="ayudaRed">Haz clic en una persona del dibujo para elegirla (primero la 1, luego la 2) y usa los botones.</p>
+  <canvas id="cRed" width="760" height="420"></canvas>
+  <div class="leyenda">
+    <span><i class="lin"></i>Amistad que unió dos grupos</span>
+    <span><i class="lin punteada"></i>Amistad redundante (ya estaban conectados)</span>
+    <span>El color de cada círculo es su grupo</span>
+  </div>
+
+  <div class="doble">
+    <div class="tarjeta"><h3>Grupos actuales</h3><div id="listaGrupos"></div></div>
+    <div class="tarjeta"><h3>Historial</h3><ul id="historialRed" class="bitacora"></ul></div>
+  </div>
+  <details class="tarjeta defensa">
+    <summary>Cómo explicar este caso</summary>
+    <ul>
+      <li><b>Problema:</b> saber si dos personas están conectadas (aunque sea por amigos de amigos) y cuántos grupos de amigos existen.</li>
+      <li><b>Idea:</b> cada grupo tiene un jefe. <code>buscar</code> sube hasta el jefe; <code>unir</code> cuelga el jefe de un grupo del jefe del otro.</li>
+      <li><b>Mejoras:</b> compresión de caminos y unir por rango mantienen los árboles bajos.</li>
+      <li><b>Complejidad:</b> casi O(1) por operación (técnicamente O(α(n)), la inversa de Ackermann).</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ============ PESTAÑA 2: PLAN DE LECTURA ============ -->
+<section id="lectura" hidden>
+  <div class="ficha"><p><b>Plan de lectura.</b> ¿Cuál es el mínimo de páginas por día?</p><span>Búsqueda binaria · O(N log S)</span></div>
+  <div class="stats" id="statsLectura"></div>
+
+  <div class="tarjeta controles">
+    <form id="fLectura">
+      <label>Páginas de cada capítulo, en orden <input id="caps" value="20, 35, 15, 40, 25, 30" size="34"></label>
+      <label>Días <input id="dias" type="number" min="1" value="3"></label>
+      <button class="primario">Calcular</button>
+    </form>
+    <div class="fila">
+      <select id="ejemploLectura" aria-label="Libro de ejemplo">
+        <option value="basico">Libro de ejemplo (6 capítulos, 3 días)</option>
+        <option value="novela">Novela larga (10 capítulos, 5 días)</option>
+        <option value="gigante">Un capítulo gigante (el límite lo pone él)</option>
+        <option value="iguales">Capítulos iguales</option>
+        <option value="unDia">Todo en un solo día</option>
+      </select>
+      <button id="aleatorioLectura">Libro aleatorio</button>
+    </div>
+  </div>
+
+  <div id="rango"></div>
+  <div id="reparto"></div>
+  <div class="tarjeta"><h3>Intentos de la búsqueda</h3><div id="tablaIntentos"></div></div>
+  <details class="tarjeta defensa">
+    <summary>Cómo explicar este caso</summary>
+    <ul>
+      <li><b>Problema:</b> leer un libro de capítulos completos y en orden en D días o menos, con el menor máximo de páginas por día.</li>
+      <li><b>Idea:</b> si con L páginas por día alcanza, con más también. Por eso se busca L por mitades, igual que una búsqueda binaria normal pero sobre la <i>respuesta</i>.</li>
+      <li><b>Piezas:</b> <code>factibilidad(limite)</code> responde sí/no; <code>obtener_respuesta()</code> reduce el rango [capítulo más largo, total de páginas].</li>
+      <li><b>Complejidad:</b> cada <code>factibilidad</code> cuesta O(N) y se llama O(log S) veces (S = total de páginas): O(N log S).</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ============ PESTAÑA 3: TERRENO ============ -->
+<section id="terreno" hidden>
+  <div class="ficha"><p><b>Terreno.</b> ¿Cuánto mide un lote irregular?</p><span>Producto cruz · O(n)</span></div>
+  <div class="stats" id="statsTerreno"></div>
+
+  <div class="tarjeta controles">
+    <form id="fPunto">
+      <label>x <input id="px" type="number" min="0" max="20" step="any" required></label>
+      <label>y <input id="py" type="number" min="0" max="12" step="any" required></label>
+      <button class="primario">Agregar esquina</button>
+      <label>Metros por cuadro <input id="escala" type="number" min="0.1" step="any" value="10"></label>
+    </form>
+    <div class="fila">
+      <select id="ejemploTerreno" aria-label="Terreno de ejemplo">
+        <option value="pentagono">Pentágono</option>
+        <option value="rectangulo">Rectángulo</option>
+        <option value="triangulo">Triángulo</option>
+        <option value="ele">Lote en forma de L (cóncavo)</option>
+        <option value="muesca">Lote con muesca (cóncavo)</option>
+        <option value="cruzado">Lados cruzados (no válido)</option>
+      </select>
+      <button id="calcular" class="primario">Calcular área paso a paso</button>
+      <button id="deshacer">Deshacer</button><button id="limpiar">Limpiar</button>
+    </div>
+  </div>
+
+  <p class="ayuda">Haz clic para marcar esquinas en orden y arrastra una esquina para moverla. Cada cuadro es 1 unidad. <b id="coordenada"></b></p>
+  <div id="avisoTerreno" class="alerta" hidden></div>
+  <canvas id="cTerreno" width="760" height="456"></canvas>
+
+  <div class="tarjeta"><h3>Esquinas y producto cruz de cada lado</h3><div id="tablaEsquinas"></div></div>
+  <details class="tarjeta defensa">
+    <summary>Cómo explicar este caso</summary>
+    <ul>
+      <li><b>Problema:</b> calcular el área de un lote irregular a partir de las coordenadas de sus esquinas, dadas en orden.</li>
+      <li><b>Idea:</b> el producto cruz de dos puntos A y B es <code>A.x·B.y − A.y·B.x</code>. Se suma el de cada lado (la última esquina se une con la primera) y el área es |suma| / 2.</li>
+      <li><b>Signo:</b> la suma es positiva si las esquinas van en sentido antihorario y negativa si van en horario; por eso se usa el valor absoluto.</li>
+      <li><b>Límite:</b> solo sirve si los lados no se cruzan (polígono simple). Si se cruzan, la fórmula da un número sin sentido.</li>
+      <li><b>Complejidad:</b> un recorrido por las n esquinas: O(n).</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ============ REPRODUCTOR ============ -->
+<div id="panel">
+  <p id="explicacion" aria-live="polite"></p>
+  <div class="fila">
+    <button id="anterior">◀ Anterior</button><button id="play" class="primario">▶ Reproducir</button><button id="siguiente">Siguiente ▶</button>
+    <span id="contador"></span>
+  </div>
+  <div class="fila">
+    <input id="barra" type="range" min="0" max="0" value="0" aria-label="Paso">
+    <label>Velocidad
+      <select id="velocidad">
+        <option value="2600">Lenta</option>
+        <option value="1600" selected>Normal</option>
+        <option value="800">Rápida</option>
+        <option value="400">Muy rápida</option>
+      </select>
+    </label>
+  </div>
+</div>
+</div>
+
+<aside>
+  <div class="barra">
+    <span>Código C++ · <span id="archivo"></span></span>
+    <div><button id="copiarCodigo">Copiar</button><button id="bajarCodigo">Descargar .cpp</button></div>
+  </div>
+  <pre id="codigo"></pre>
+  <div class="compilar" id="compilar"></div>
+</aside>
+</div>
+</main>
+
+<div id="aviso" role="status"></div>
+
+<dialog id="ayuda">
+  <h2>Ayuda y atajos</h2>
+  <p>Cada pestaña resuelve un caso práctico con un algoritmo distinto. La animación va paso a paso y el panel de la derecha resalta la línea de C++ que se está ejecutando en cada paso.</p>
+  <table>
+    <tr><th>Caso</th><th>Algoritmo</th><th>Complejidad</th><th>Archivo</th></tr>
+    <tr><td>Red social</td><td>Union Find</td><td>≈ O(1) por operación</td><td>red_social.cpp</td></tr>
+    <tr><td>Plan de lectura</td><td>Búsqueda binaria en la respuesta</td><td>O(N log S)</td><td>plan_lectura.cpp</td></tr>
+    <tr><td>Terreno</td><td>Producto cruz (Gauss)</td><td>O(n)</td><td>terreno.cpp</td></tr>
+  </table>
+  <h3 style="margin-top:14px">Atajos de teclado</h3>
+  <p><kbd>←</kbd> <kbd>→</kbd> paso anterior / siguiente · <kbd>Espacio</kbd> reproducir o pausar · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> cambiar de pestaña</p>
+  <p>La animación de esta página corre en JavaScript con la misma lógica que el C++ de la derecha; el C++ se puede copiar o descargar y compilar aparte.</p>
+  <form method="dialog"><button class="primario">Cerrar</button></form>
+</dialog>
+
+<script>
+// UNION FIND: mantiene grupos de personas.
+// rep[x] es a quién apunta x. El que se apunta a sí mismo es el jefe del grupo.
+class UnionFind {
+  constructor() {
+    this.rep = [];
+    this.rango = [];   // altura aproximada del árbol de cada jefe
+    this.grupos = 0;
+  }
+
+  // Una persona nueva empieza sola: es su propio jefe
+  agregar() {
+    this.rep.push(this.rep.length);
+    this.rango.push(0);
+    this.grupos++;
+  }
+
+  // Devuelve el jefe de x
+  buscar(x) {
+    if (this.rep[x] !== x) {
+      this.rep[x] = this.buscar(this.rep[x]); // compresión de caminos
+    }
+    return this.rep[x];
+  }
+
+  // Junta los grupos de x e y. Devuelve false si ya estaban juntos.
+  unir(x, y) {
+    let jefeMayor = this.buscar(x);
+    let jefeMenor = this.buscar(y);
+    if (jefeMayor === jefeMenor) return false;
+
+    // El árbol más bajo se cuelga del más alto
+    if (this.rango[jefeMayor] < this.rango[jefeMenor]) {
+      [jefeMayor, jefeMenor] = [jefeMenor, jefeMayor];
+    }
+    this.rep[jefeMenor] = jefeMayor;
+    if (this.rango[jefeMayor] === this.rango[jefeMenor]) this.rango[jefeMayor]++;
+
+    this.grupos--;
+    return true;
+  }
+}
+</script>
+<script>
+// BÚSQUEDA BINARIA EN LA RESPUESTA: mínimo de páginas por día.
+
+// Reparte los capítulos en orden, sin pasar de "limite" páginas por día.
+// Devuelve una lista de días; cada día es una lista de números de capítulo.
+function repartir(capitulos, limite) {
+  const dias = [[]];
+  let paginasHoy = 0;
+
+  for (let i = 0; i < capitulos.length; i++) {
+    if (paginasHoy + capitulos[i] > limite) {  // no cabe: empieza otro día
+      dias.push([]);
+      paginasHoy = 0;
+    }
+    dias[dias.length - 1].push(i);
+    paginasHoy += capitulos[i];
+  }
+  return dias;
+}
+
+// Busca el menor límite con el que se termina en "diasDisponibles" o menos.
+// También guarda cada intento, para poder animarlo.
+function minimoPaginas(capitulos, diasDisponibles) {
+  let izq = Math.max(...capitulos);                  // el capítulo más largo debe caber
+  let der = capitulos.reduce((a, b) => a + b, 0);    // todo en un solo día
+  const intentos = [];
+
+  while (izq < der) {
+    const medio = Math.floor((izq + der) / 2);
+    const dias = repartir(capitulos, medio);
+    const alcanza = dias.length <= diasDisponibles;
+    intentos.push({ izq, der, medio, dias, alcanza });
+
+    if (alcanza) der = medio;      // sirve: probamos uno menor
+    else izq = medio + 1;          // no sirve: probamos uno mayor
+  }
+  return { respuesta: izq, intentos };
+}
+</script>
+<script>
+// GEOMETRÍA COMPUTACIONAL: área de un terreno. Un punto es {x, y}.
+
+function productoCruz(a, b) {
+  return a.x * b.y - a.y * b.x;
+}
+
+// Fórmula de Gauss: sumar el producto cruz de cada lado y dividir entre 2
+function areaPoligono(puntos) {
+  let suma = 0;
+  const lados = [];
+
+  for (let i = 0; i < puntos.length; i++) {
+    const a = puntos[i];
+    const b = puntos[(i + 1) % puntos.length];  // el último se une con el primero
+    const cruz = productoCruz(a, b);
+    suma += cruz;
+    lados.push({ i, a, b, cruz, suma });
+  }
+  return { area: Math.abs(suma) / 2, lados };
+}
+
+// ¿Hacia dónde está C mirando de A a B?  1 izquierda, -1 derecha, 0 en línea
+function orientacion(a, b, c) {
+  const ab = { x: b.x - a.x, y: b.y - a.y };
+  const ac = { x: c.x - a.x, y: c.y - a.y };
+  const cruz = productoCruz(ab, ac);
+  if (Math.abs(cruz) < 1e-9) return 0;          // margen por los decimales
+  return Math.sign(cruz);
+}
+
+// ¿El punto P está sobre el segmento AB?
+function enSegmento(a, b, p) {
+  return orientacion(a, b, p) === 0 &&
+    p.x >= Math.min(a.x, b.x) && p.x <= Math.max(a.x, b.x) &&
+    p.y >= Math.min(a.y, b.y) && p.y <= Math.max(a.y, b.y);
+}
+
+// ¿Los segmentos AB y CD se tocan o se cruzan?
+function seCruzan(a, b, c, d) {
+  const cruceNormal =
+    orientacion(a, b, c) * orientacion(a, b, d) < 0 &&
+    orientacion(c, d, a) * orientacion(c, d, b) < 0;
+
+  return cruceNormal ||
+    enSegmento(a, b, c) || enSegmento(a, b, d) ||
+    enSegmento(c, d, a) || enSegmento(c, d, b);
+}
+
+// Terreno válido: 3 esquinas o más y lados que no se cruzan
+function esPoligonoSimple(puntos) {
+  const n = puntos.length;
+  if (n < 3) return false;
+
+  // 1. Dos lados seguidos no pueden encimarse
+  for (let i = 0; i < n; i++) {
+    const a = puntos[i], b = puntos[(i + 1) % n], c = puntos[(i + 2) % n];
+    if (enSegmento(a, b, c) || enSegmento(b, c, a)) return false;
+  }
+
+  // 2. Dos lados que no son vecinos no pueden tocarse
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;     // primero y último son vecinos
+      if (seCruzan(puntos[i], puntos[i + 1], puntos[j], puntos[(j + 1) % n])) return false;
+    }
+  }
+  return true;
+}
+</script>
+<script>
+// Generado a partir de la carpeta cpp/: se muestra al lado de la animacion
+const CODIGO_CPP = {
+ "red": {
+  "archivo": "red_social.cpp",
+  "texto": "// CASO 1: Red social con UNION FIND\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nvector<int> rep, rk;   // rep: a quien apunta cada persona | rk: altura de su grupo\nint grupos;            // cuantos grupos hay\n\n// Al inicio cada persona esta sola: se apunta a si misma\nvoid inicializar(int N){\n    rep.resize(N);\n    rk.assign(N, 0);\n    for(int i = 0; i < N; i++) rep[i] = i;\n    grupos = N;\n}\n\n// Devuelve el jefe (representante) del grupo de x\nint buscar(int x){\n    if(rep[x] == x) return x;      // x es el jefe\n    rep[x] = buscar(rep[x]);       // x queda apuntando directo al jefe\n    return rep[x];\n}\n\n// Junta los grupos de x e y\nvoid unir(int x, int y){\n    x = buscar(x);\n    y = buscar(y);\n    if(x == y) return;             // ya estaban juntos\n    if(rk[x] < rk[y]) swap(x, y);  // x sera el grupo mas alto\n    rep[y] = x;                    // el jefe y ahora apunta a x\n    if(rk[x] == rk[y]) rk[x]++;\n    grupos--;\n}\n\nint main(){\n    int N = 5;                     // personas: 0, 1, 2, 3 y 4\n    inicializar(N);\n\n    int opcion, a, b;\n    cout << \"1 a b = hacer amigos | 2 a b = estan conectados? | 0 = salir\" << endl;\n    while(cin >> opcion && opcion != 0){\n        cin >> a >> b;\n        if(a < 0 || a >= N || b < 0 || b >= N){\n            cout << \"Persona no valida\" << endl;\n        }\n        else if(opcion == 1){\n            unir(a, b);\n            cout << \"Grupos: \" << grupos << endl;\n        }\n        else if(opcion == 2){\n            if(buscar(a) == buscar(b)) cout << \"SI estan conectados\" << endl;\n            else cout << \"NO estan conectados\" << endl;\n        }\n    }\n    return 0;\n}"
+ },
+ "lectura": {
+  "archivo": "plan_lectura.cpp",
+  "texto": "// CASO 2: Plan de lectura con BUSQUEDA BINARIA EN LA RESPUESTA\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nvector<int> capitulos;   // paginas de cada capitulo, en orden\nint total_dias;          // dias para terminar el libro\n\n// Se termina a tiempo leyendo como maximo \"limite\" paginas por dia?\nbool factibilidad(int limite){\n    int dias = 1, hoy = 0;                 // hoy: paginas leidas en el dia\n    for(int paginas : capitulos){\n        if(hoy + paginas > limite){        // no cabe: pasa al dia siguiente\n            dias++;\n            hoy = 0;\n        }\n        hoy += paginas;\n    }\n    return dias <= total_dias;\n}\n\n// Busca el menor limite que funciona\nint obtener_respuesta(){\n    int izq = 0, der = 0;\n    for(int paginas : capitulos){\n        izq = max(izq, paginas);           // minimo: el capitulo mas largo\n        der += paginas;                    // maximo: todo en un dia\n    }\n    while(izq < der){\n        int mid = (izq + der) / 2;\n        if(factibilidad(mid)) der = mid;   // alcanza: probar menos\n        else izq = mid + 1;                // no alcanza: probar mas\n    }\n    return izq;\n}\n\nint main(){\n    int N;\n    cout << \"Cantidad de capitulos y de dias: \";\n    cin >> N >> total_dias;\n    if(N < 1 || total_dias < 1){\n        cout << \"Datos no validos\" << endl;\n        return 0;\n    }\n    capitulos.resize(N);\n    cout << \"Paginas de cada capitulo: \";\n    for(int i = 0; i < N; i++) cin >> capitulos[i];\n\n    cout << \"Minimo de paginas por dia: \" << obtener_respuesta() << endl;\n    return 0;\n}"
+ },
+ "terreno": {
+  "archivo": "terreno.cpp",
+  "texto": "// CASO 3: Area de un terreno con GEOMETRIA COMPUTACIONAL\n#include <iostream>\n#include <vector>\n#include <cmath>\nusing namespace std;\n\nstruct Punto{\n    double x, y;                      // una esquina del terreno\n};\n\ndouble producto_cruz(Punto A, Punto B){\n    return (A.x * B.y) - (A.y * B.x);\n}\n\ndouble area(vector<Punto> poligono){\n    int n = poligono.size();\n    double suma = 0;\n    for(int i = 0; i < n; i++){\n        int siguiente = i + 1;\n        if(siguiente == n) siguiente = 0;   // despues de la ultima viene la primera\n        suma += producto_cruz(poligono[i], poligono[siguiente]);\n    }\n    return fabs(suma) / 2;            // sin signo y a la mitad\n}\n\nint main(){\n    int n;\n    cout << \"Cantidad de esquinas: \";\n    cin >> n;\n    if(n < 3){\n        cout << \"Se necesitan al menos 3 esquinas\" << endl;\n        return 0;\n    }\n    vector<Punto> poligono(n);\n    cout << \"Ingrese x y de cada esquina, en orden:\" << endl;\n    for(int i = 0; i < n; i++) cin >> poligono[i].x >> poligono[i].y;\n\n    cout << \"Area: \" << area(poligono) << endl;\n    return 0;\n}"
+ }
+};
+</script>
+<script>
+// Muestra el archivo C++ con numeros de linea y resalta la primera linea que contenga "marca"
+function mostrarCodigo(clave, marca) {
+  const { archivo, texto } = CODIGO_CPP[clave];
+  const caja = $('codigo');
+  const lineas = texto.split('\n');
+  const activa = marca ? lineas.findIndex(l => l.includes(marca)) : -1;
+  $('archivo').textContent = archivo;
+  $('compilar').textContent = `g++ ${archivo} -o ${archivo.replace('.cpp', '')}  &&  ./${archivo.replace('.cpp', '')}`;
+  caja.replaceChildren(...lineas.map((l, i) => {
+    const fila = document.createElement('div');
+    fila.dataset.n = i + 1;
+    fila.textContent = l || ' ';
+    if (i === activa) fila.className = 'activa';
+    return fila;
+  }));
+  caja.scrollTop = activa < 0 ? 0 : caja.children[activa].offsetTop - caja.clientHeight / 2;
+}
+</script>
+<script>
+// UTILIDADES Y REPRODUCTOR: muestran una animación paso a paso. Lo usan las tres pestañas.
+// Cada paso es { texto, linea, dibujar() }.
+const $ = id => document.getElementById(id);
+
+// Guardar preferencias en el navegador (si no se puede, no pasa nada)
+function guardar(clave, valor) { try { localStorage.setItem('algo_' + clave, valor); } catch (e) {} }
+function leer(clave) { try { return localStorage.getItem('algo_' + clave); } catch (e) { return null; } }
+
+function limitar(n, minimo, maximo) { return Math.min(Math.max(n, minimo), maximo); }
+const redondear = n => Number(n.toFixed(2));
+
+// Mensaje flotante de unos segundos
+let temporizadorAviso = null;
+function avisar(texto) {
+  $('aviso').textContent = texto;
+  $('aviso').classList.add('ver');
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => $('aviso').classList.remove('ver'), 2200);
+}
+
+// Tarjetas de datos. lista = [[titulo, valor, nota], ...]
+function mostrarStats(id, lista) {
+  $(id).replaceChildren(...lista.map(([titulo, valor, nota]) => {
+    const caja = document.createElement('div');
+    caja.className = 'stat';
+    const t = document.createElement('small');
+    t.textContent = titulo;
+    const v = document.createElement('b');
+    v.textContent = valor;
+    caja.append(t, v);
+    if (nota) {
+      const n = document.createElement('em');
+      n.textContent = nota;
+      caja.append(n);
+    }
+    return caja;
+  }));
+}
+
+let pasos = [];
+let pasoActual = 0;
+let temporizador = null;
+
+function mostrarPaso(i) {
+  pasoActual = i;
+  pasos[i].dibujar();
+  mostrarCodigo(document.body.dataset.tema, pasos[i].linea);
+  $('explicacion').textContent = pasos[i].texto;
+  $('contador').textContent = `Paso ${i + 1} de ${pasos.length}`;
+  $('barra').value = i;
+  $('anterior').disabled = i === 0;
+  $('siguiente').disabled = i === pasos.length - 1;
+}
+
+// Vuelve a dibujar el paso actual (sirve cuando se arrastra algo)
+function redibujar() {
+  if (pasos[pasoActual]) pasos[pasoActual].dibujar();
+}
+
+function pausar() {
+  clearInterval(temporizador);
+  temporizador = null;
+  $('play').textContent = '▶ Reproducir';
+}
+
+function animar(nuevosPasos) {
+  pausar();
+  pasos = nuevosPasos;
+  $('barra').max = pasos.length - 1;
+  $('barra').disabled = pasos.length < 2;
+  $('play').disabled = pasos.length < 2;
+  mostrarPaso(0);
+}
+
+function reproducir() {
+  if (temporizador) return pausar();
+  if (pasos.length < 2) return;
+  if (pasoActual === pasos.length - 1) mostrarPaso(0);
+  $('play').textContent = '⏸ Pausar';
+  temporizador = setInterval(() => {
+    if (pasoActual < pasos.length - 1) mostrarPaso(pasoActual + 1);
+    else pausar();
+  }, Number($('velocidad').value));
+}
+
+// Convierte un clic en coordenadas del dibujo
+function posicionClic(canvas, evento) {
+  const caja = canvas.getBoundingClientRect();
+  return {
+    x: (evento.clientX - caja.left) * canvas.width / caja.width,
+    y: (evento.clientY - caja.top) * canvas.height / caja.height
+  };
+}
+
+function pasoAnterior() { if (pasoActual > 0) { pausar(); mostrarPaso(pasoActual - 1); } }
+function pasoSiguiente() { if (pasoActual < pasos.length - 1) { pausar(); mostrarPaso(pasoActual + 1); } }
+
+$('play').onclick = reproducir;
+$('anterior').onclick = pasoAnterior;
+$('siguiente').onclick = pasoSiguiente;
+$('barra').oninput = () => { pausar(); mostrarPaso(Number($('barra').value)); };
+$('velocidad').onchange = () => {
+  guardar('velocidad', $('velocidad').value);
+  if (temporizador) { pausar(); reproducir(); }   // reinicia con la nueva velocidad
+};
+
+// Copiar y descargar el C++ que se está mostrando
+$('copiarCodigo').onclick = async () => {
+  const { texto } = CODIGO_CPP[document.body.dataset.tema];
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch (e) {
+    const caja = document.createElement('textarea');   // plan B si el navegador no deja copiar
+    caja.value = texto;
+    document.body.append(caja);
+    caja.select();
+    document.execCommand('copy');
+    caja.remove();
+  }
+  avisar('Código C++ copiado');
+};
+$('bajarCodigo').onclick = () => {
+  const { archivo, texto } = CODIGO_CPP[document.body.dataset.tema];
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(new Blob([texto + '\n'], { type: 'text/plain' }));
+  enlace.download = archivo;
+  enlace.click();
+  URL.revokeObjectURL(enlace.href);
+  avisar('Descargado ' + archivo);
+};
+$('btnAyuda').onclick = () => $('ayuda').showModal();
+
+const velocidadGuardada = leer('velocidad');
+if ([...$('velocidad').options].some(o => o.value === velocidadGuardada)) $('velocidad').value = velocidadGuardada;
+</script>
+<script>
+// PESTAÑA 1: red social (usa UnionFind)
+const COLORES = ['#f29ca3', '#8ed1c2', '#f7c765', '#9dbbe3', '#f3a873', '#c3b1e1', '#b9d88b', '#8fd0e0'];
+const lienzoRed = $('cRed');
+const pincelRed = lienzoRed.getContext('2d');
+
+const EJEMPLOS_RED = {
+  seis: { nombres: ['Ana', 'Beto', 'Carla', 'Diego', 'Elena', 'Fabio'], amistades: [] },
+  comunidades: {
+    nombres: ['Ana', 'Beto', 'Carla', 'Diego', 'Elena', 'Fabio', 'Gaby', 'Hugo'],
+    // Ana-Beto-Carla forman un triángulo (la última amistad es redundante), Diego-Elena-Fabio una cadena, Gaby-Hugo una pareja
+    amistades: [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [6, 7]]
+  },
+  vacio: { nombres: [], amistades: [] }
+};
+
+let grupos, nombres, amistades, posiciones, historial;
+let turno = 0;          // el próximo clic elige a la persona 1 (0) o a la persona 2 (1)
+
+// Las personas se colocan en círculo
+function acomodarEnCirculo() {
+  posiciones = nombres.map((_, i) => {
+    const angulo = 2 * Math.PI * i / nombres.length - Math.PI / 2;
+    return { x: 380 + 260 * Math.cos(angulo), y: 208 + 150 * Math.sin(angulo) };
+  });
+}
+
+// Sigue las flechas hasta el jefe SIN modificar nada (solo para dibujar)
+function jefeDe(rep, x) {
+  return rep[x] === x ? x : jefeDe(rep, rep[x]);
+}
+
+// Índice de la persona elegida en una lista desplegable (-1 si no hay)
+function elegido(id) {
+  const valor = $(id).value;
+  return valor === '' ? -1 : Number(valor);
+}
+
+function dibujarAmistad({ a, b, redundante }) {
+  const p = posiciones[a], q = posiciones[b];
+  pincelRed.lineWidth = 3;
+  pincelRed.strokeStyle = redundante ? '#d1495b' : '#9aa0b8';
+  pincelRed.setLineDash(redundante ? [9, 7] : []);
+  pincelRed.beginPath();
+  pincelRed.moveTo(p.x, p.y);
+  pincelRed.lineTo(q.x, q.y);
+  pincelRed.stroke();
+  pincelRed.setLineDash([]);
+}
+
+function dibujarPersona(i, rep, resaltada) {
+  const { x, y } = posiciones[i];
+  const jefe = jefeDe(rep, i);
+
+  pincelRed.fillStyle = COLORES[jefe % COLORES.length];  // color = grupo
+  pincelRed.strokeStyle = '#1c2033';
+  pincelRed.lineWidth = resaltada ? 6 : 1;
+  pincelRed.beginPath();
+  pincelRed.arc(x, y, 30, 0, 2 * Math.PI);
+  pincelRed.fill();
+  pincelRed.stroke();
+
+  // Las dos personas elegidas llevan un aro mostaza y un número (1 o 2)
+  const numero = i === elegido('p1') ? '1' : i === elegido('p2') ? '2' : '';
+  if (numero) {
+    pincelRed.strokeStyle = '#f2b134';
+    pincelRed.lineWidth = 4;
+    pincelRed.beginPath();
+    pincelRed.arc(x, y, 37, 0, 2 * Math.PI);
+    pincelRed.stroke();
+    pincelRed.fillStyle = '#f2b134';
+    pincelRed.beginPath();
+    pincelRed.arc(x - 27, y - 27, 11, 0, 2 * Math.PI);
+    pincelRed.fill();
+    pincelRed.fillStyle = '#12343b';
+    pincelRed.font = 'bold 13px system-ui';
+    pincelRed.textAlign = 'center';
+    pincelRed.fillText(numero, x - 27, y - 22);
+  }
+
+  pincelRed.fillStyle = '#1c2033';
+  pincelRed.textAlign = 'center';
+  pincelRed.font = '13px system-ui';
+  pincelRed.fillText(nombres[i], x, y + 4);
+  pincelRed.font = '11px system-ui';
+  pincelRed.fillText(jefe === i ? '★ jefe' : 'jefe: ' + nombres[jefe], x, y + 46);
+}
+
+// Crea un paso guardando una "foto" del estado en este momento
+function pasoRed(texto, resaltadas = [], linea = '') {
+  const rep = [...grupos.rep];
+  const lazos = [...amistades];
+  return {
+    texto,
+    linea,
+    dibujar() {
+      pincelRed.clearRect(0, 0, lienzoRed.width, lienzoRed.height);
+      lazos.forEach(dibujarAmistad);
+      rep.forEach((_, i) => dibujarPersona(i, rep, resaltadas.includes(i)));
+      const total = rep.filter((r, i) => r === i).length;
+      pincelRed.fillStyle = '#1c2033';
+      pincelRed.font = 'bold 18px system-ui';
+      pincelRed.textAlign = 'left';
+      pincelRed.fillText('Grupos: ' + total, 14, 26);
+      if (rep.length === 0) {
+        pincelRed.font = '16px system-ui';
+        pincelRed.textAlign = 'center';
+        pincelRed.fillText('Agrega personas con el cuadro de arriba', 380, 210);
+      }
+    }
+  };
+}
+
+// Anota algo en el historial y refresca tarjetas
+function anotar(texto) {
+  historial.unshift(texto);
+}
+
+// Refresca datos, lista de grupos, historial y mensaje de ayuda
+function actualizarRed() {
+  const redundantes = amistades.filter(a => a.redundante).length;
+  mostrarStats('statsRed', [
+    ['Personas', nombres.length],
+    ['Amistades', amistades.length, redundantes ? `${redundantes} redundante(s)` : 'ninguna redundante'],
+    ['Grupos', grupos.grupos, 'componentes conectados']
+  ]);
+
+  const miembros = new Map();      // jefe -> lista de personas
+  nombres.forEach((_, i) => {
+    const jefe = jefeDe(grupos.rep, i);
+    if (!miembros.has(jefe)) miembros.set(jefe, []);
+    miembros.get(jefe).push(i);
+  });
+  const caja = $('listaGrupos');
+  caja.replaceChildren();
+  if (nombres.length === 0) caja.textContent = 'Todavía no hay personas.';
+  let numero = 0;
+  miembros.forEach((lista, jefe) => {
+    numero++;
+    const fila = document.createElement('div');
+    fila.className = 'grupo';
+    const titulo = document.createElement('b');
+    titulo.textContent = `Grupo ${numero} · jefe ${nombres[jefe]}  `;
+    fila.append(titulo);
+    lista.forEach(i => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.style.background = COLORES[jefe % COLORES.length];
+      chip.textContent = nombres[i];
+      fila.append(chip);
+    });
+    caja.append(fila);
+  });
+
+  const lista = $('historialRed');
+  lista.replaceChildren(...historial.slice(0, 40).map(texto => {
+    const li = document.createElement('li');
+    li.textContent = texto;
+    return li;
+  }));
+  if (historial.length === 0) lista.textContent = 'Aquí aparecerán las amistades y consultas.';
+
+  $('ayudaRed').textContent = nombres.length < 2
+    ? 'Agrega al menos dos personas para poder hacer amistades.'
+    : `Elegidas: 1 = ${nombres[elegido('p1')]}, 2 = ${nombres[elegido('p2')]}. Haz clic en una persona del dibujo para elegirla (se alterna entre la 1 y la 2).`;
+}
+
+function agregarPersona(nombre) {
+  nombres.push(nombre);
+  grupos.agregar();
+  for (const id of ['p1', 'p2']) $(id).add(new Option(nombre, nombres.length - 1));
+  acomodarEnCirculo();
+}
+
+function hacerAmigos(a, b) {
+  if (nombres.length < 2) return avisar('Agrega al menos dos personas.');
+  if (a === b) return animar([pasoRed('Elige dos personas distintas.', [a])]);
+
+  const lista = [pasoRed(`Nueva amistad: ${nombres[a]} y ${nombres[b]}.`, [a, b], 'void unir')];
+
+  const jefeA = grupos.buscar(a), jefeB = grupos.buscar(b);
+  lista.push(pasoRed(`buscar(): el jefe de ${nombres[a]} es ${nombres[jefeA]} y el de ${nombres[b]} es ${nombres[jefeB]}.`, [jefeA, jefeB], 'x = buscar(x);'));
+
+  const seUnieron = grupos.unir(a, b);
+  amistades.push({ a, b, redundante: !seUnieron });
+  lista.push(pasoRed(seUnieron
+    ? `unir(): tenían jefes distintos, así que se juntan. Grupos: ${grupos.grupos}.`
+    : 'Ya estaban conectados (directa o indirectamente): la amistad es redundante, se dibuja punteada y los grupos no cambian.',
+    [grupos.buscar(a)], seUnieron ? 'rep[y] = x;' : 'if(x == y) return;'));
+
+  anotar(`${nombres[a]} + ${nombres[b]}: ` + (seUnieron ? `se juntan sus grupos (quedan ${grupos.grupos})` : 'ya estaban conectados (redundante)'));
+  actualizarRed();
+  animar(lista);
+}
+
+function consultarConexion(a, b) {
+  if (nombres.length < 2) return avisar('Agrega al menos dos personas.');
+  const jefeA = grupos.buscar(a), jefeB = grupos.buscar(b);
+  const conectados = jefeA === jefeB;
+  anotar(`¿${nombres[a]} y ${nombres[b]}? ${conectados ? 'SÍ' : 'NO'}`);
+  actualizarRed();
+  animar([
+    pasoRed(`¿${nombres[a]} y ${nombres[b]} están conectados? Buscamos sus jefes.`, [a, b], 'int buscar'),
+    pasoRed(conectados
+      ? `SÍ: los dos tienen como jefe a ${nombres[jefeA]}.`
+      : `NO: sus jefes son distintos (${nombres[jefeA]} y ${nombres[jefeB]}).`, [jefeA, jefeB], 'if(buscar(a) == buscar(b))')
+  ]);
+}
+
+function cargarRed(clave) {
+  const ejemplo = EJEMPLOS_RED[clave];
+  grupos = new UnionFind();
+  nombres = [];
+  amistades = [];
+  historial = [];
+  posiciones = [];
+  turno = 0;
+  $('p1').replaceChildren();
+  $('p2').replaceChildren();
+  ejemplo.nombres.forEach(n => agregarPersona(n));
+  ejemplo.amistades.forEach(([a, b]) => {
+    const seUnieron = grupos.unir(a, b);
+    amistades.push({ a, b, redundante: !seUnieron });
+  });
+  $('p1').value = 0;
+  $('p2').value = Math.min(1, nombres.length - 1);
+  actualizarRed();
+  animar([pasoRed(ejemplo.amistades.length
+    ? `Ejemplo cargado: ${nombres.length} personas y ${grupos.grupos} grupos.`
+    : 'Al inicio cada persona es su propio grupo y su propio jefe.', [], 'rep[i] = i;')]);
+}
+
+$('fPersona').onsubmit = evento => {
+  evento.preventDefault();
+  const nombre = $('nombre').value.trim();
+  if (!nombre || nombres.length >= 14) return avisar('Escribe un nombre (máximo 14 personas).');
+  if (nombres.some(n => n.toLowerCase() === nombre.toLowerCase())) return avisar('Ya hay una persona con ese nombre.');
+  agregarPersona(nombre);
+  if (nombres.length === 2) $('p2').value = 1;
+  $('nombre').value = '';
+  anotar(`${nombre} entra como grupo nuevo`);
+  actualizarRed();
+  animar([pasoRed(`${nombre} entra como un grupo nuevo.`, [nombres.length - 1])]);
+};
+
+// Clic en una persona = elegirla (1.ª o 2.ª). Los botones deciden qué hacer.
+function personaEn(clic) {
+  return nombres.findIndex((_, i) => Math.hypot(posiciones[i].x - clic.x, posiciones[i].y - clic.y) < 30);
+}
+
+lienzoRed.onclick = evento => {
+  const i = personaEn(posicionClic(lienzoRed, evento));
+  if (i === -1) return;
+  $(turno === 0 ? 'p1' : 'p2').value = i;
+  turno = 1 - turno;
+  actualizarRed();
+  redibujar();
+};
+
+$('p1').onchange = $('p2').onchange = () => { actualizarRed(); redibujar(); };
+$('amistad').onclick = () => hacerAmigos(elegido('p1'), elegido('p2'));
+$('consultar').onclick = () => consultarConexion(elegido('p1'), elegido('p2'));
+$('reiniciarRed').onclick = () => cargarRed($('ejemploRed').value);
+$('ejemploRed').onchange = () => cargarRed($('ejemploRed').value);
+
+function mostrarRed() {
+  animar([pasoRed('Red social: estado actual de los grupos.')]);
+}
+</script>
+<script>
+// PESTAÑA 2: plan de lectura (usa minimoPaginas)
+
+const EJEMPLOS_LECTURA = {
+  basico: { caps: '20, 35, 15, 40, 25, 30', dias: 3 },
+  novela: { caps: '45, 30, 60, 25, 50, 40, 35, 55, 20, 65', dias: 5 },
+  gigante: { caps: '10, 12, 90, 8, 15', dias: 3 },
+  iguales: { caps: '20, 20, 20, 20, 20, 20', dias: 3 },
+  unDia: { caps: '15, 25, 30', dias: 1 }
+};
+
+// Barra que muestra qué parte del rango queda por revisar
+function dibujarRango(minimo, maximo, izq, der, medio) {
+  const total = Math.max(maximo - minimo, 1);
+  const inicio = (izq - minimo) / total * 100;
+  const ancho = Math.max((der - izq) / total * 100, 1);
+  $('rango').innerHTML =
+    `Rango de búsqueda: [${izq}, ${der}] · Probando: ${medio} páginas por día
+     <div class="pista"><div style="left:${inicio}%;width:${ancho}%"></div></div>`;
+}
+
+// Una fila por día; en rojo los días que sobran
+function dibujarDias(capitulos, dias, limite, diasDisponibles) {
+  $('reparto').innerHTML = dias.map((dia, d) => {
+    const bloques = dia.map(i =>
+      `<div class="cap" style="width:${capitulos[i] / limite * 560}px">C${i + 1}: ${capitulos[i]}</div>`
+    ).join('');
+    const suma = dia.reduce((total, i) => total + capitulos[i], 0);
+    const clase = d >= diasDisponibles ? 'dia extra' : 'dia';
+    return `<div class="${clase}"><b>Día ${d + 1}</b>${bloques}<span>${suma}</span></div>`;
+  }).join('');
+}
+
+// Tabla con todos los intentos; "activo" es el intento que se está viendo
+function dibujarTablaIntentos(intentos, activo, respuesta) {
+  if (intentos.length === 0) {
+    $('tablaIntentos').textContent = 'No hizo falta buscar: el rango inicial ya tiene un solo valor.';
+    return;
+  }
+  const filas = intentos.map((t, k) =>
+    `<tr class="${k === activo ? 'activa' : ''}"><td>${k + 1}</td><td>${t.izq}</td><td>${t.der}</td><td>${t.medio}</td>` +
+    `<td>${t.dias.length}</td><td class="${t.alcanza ? 'si' : 'no'}">${t.alcanza ? 'Sí' : 'No'}</td></tr>`
+  ).join('');
+  const final = activo === intentos.length
+    ? `<tr class="activa"><td>✔</td><td colspan="5">izq = der = ${respuesta}: esa es la respuesta</td></tr>` : '';
+  $('tablaIntentos').innerHTML =
+    `<table><tr><th>#</th><th>izq</th><th>der</th><th>mid</th><th>Días necesarios</th><th>¿Alcanza?</th></tr>${filas}${final}</table>`;
+}
+
+function mostrarErrorLectura(mensaje) {
+  animar([{
+    texto: mensaje,
+    dibujar() {
+      $('rango').textContent = '';
+      $('reparto').textContent = '';
+      $('tablaIntentos').textContent = '';
+      $('statsLectura').replaceChildren();
+    }
+  }]);
+}
+
+function calcularLectura() {
+  const capitulos = $('caps').value.split(',').map(texto => Number(texto.trim()));
+  const diasDisponibles = Number($('dias').value);
+  const esPositivo = n => Number.isInteger(n) && n > 0;
+
+  if (!capitulos.every(esPositivo) || !esPositivo(diasDisponibles)) {
+    return mostrarErrorLectura('Escribe páginas enteras positivas separadas por comas, y al menos 1 día.');
+  }
+
+  const minimo = Math.max(...capitulos);
+  const maximo = capitulos.reduce((a, b) => a + b, 0);
+  const { respuesta, intentos } = minimoPaginas(capitulos, diasDisponibles);
+
+  mostrarStats('statsLectura', [
+    ['Respuesta', respuesta, 'páginas por día como máximo'],
+    ['Días usados', repartir(capitulos, respuesta).length, `de ${diasDisponibles} disponibles`],
+    ['Intentos', intentos.length, `fuerza bruta: hasta ${respuesta - minimo + 1}`],
+    ['Rango inicial', `${minimo}–${maximo}`, 'capítulo más largo … total']
+  ]);
+
+  const lista = intentos.map((t, k) => ({
+    linea: t.alcanza ? 'der = mid;' : 'izq = mid + 1;',
+    texto: `Con ${t.medio} páginas por día se necesitan ${t.dias.length} días. ` + (t.alcanza
+      ? `Alcanza: buscamos algo menor o igual (der = ${t.medio}).`
+      : `No alcanza, solo hay ${diasDisponibles}: buscamos algo mayor (izq = ${t.medio + 1}).`),
+    dibujar() {
+      dibujarRango(minimo, maximo, t.izq, t.der, t.medio);
+      dibujarDias(capitulos, t.dias, t.medio, diasDisponibles);
+      dibujarTablaIntentos(intentos, k, respuesta);
+    }
+  }));
+
+  lista.push({
+    linea: 'return izq;',
+    texto: `Respuesta: el mínimo es ${respuesta} páginas por día como máximo.`,
+    dibujar() {
+      dibujarRango(minimo, maximo, respuesta, respuesta, respuesta);
+      dibujarDias(capitulos, repartir(capitulos, respuesta), respuesta, diasDisponibles);
+      dibujarTablaIntentos(intentos, intentos.length, respuesta);
+    }
+  });
+  animar(lista);
+}
+
+function cargarLectura(clave) {
+  $('caps').value = EJEMPLOS_LECTURA[clave].caps;
+  $('dias').value = EJEMPLOS_LECTURA[clave].dias;
+  calcularLectura();
+}
+
+$('fLectura').onsubmit = evento => {
+  evento.preventDefault();
+  calcularLectura();
+};
+$('ejemploLectura').onchange = () => cargarLectura($('ejemploLectura').value);
+$('aleatorioLectura').onclick = () => {
+  const cantidad = 5 + Math.floor(Math.random() * 6);                       // 5 a 10 capítulos
+  const paginas = Array.from({ length: cantidad }, () => 8 + Math.floor(Math.random() * 53));
+  $('caps').value = paginas.join(', ');
+  $('dias').value = 2 + Math.floor(Math.random() * Math.ceil(cantidad / 2));
+  calcularLectura();
+};
+</script>
+<script>
+// PESTAÑA 3: área de un terreno (usa areaPoligono)
+const CUADRO = 38;                       // píxeles por cuadro
+const COLUMNAS = 20, FILAS = 12;         // cuadros que caben en el dibujo
+const lienzoTerreno = $('cTerreno');
+const pincel = lienzoTerreno.getContext('2d');
+
+const EJEMPLOS_TERRENO = {
+  pentagono: [{ x: 2, y: 2 }, { x: 10, y: 1 }, { x: 15, y: 6 }, { x: 11, y: 10 }, { x: 4, y: 8 }],
+  rectangulo: [{ x: 4, y: 3 }, { x: 12, y: 3 }, { x: 12, y: 9 }, { x: 4, y: 9 }],
+  triangulo: [{ x: 3, y: 2 }, { x: 15, y: 2 }, { x: 7, y: 10 }],
+  ele: [{ x: 3, y: 2 }, { x: 13, y: 2 }, { x: 13, y: 6 }, { x: 8, y: 6 }, { x: 8, y: 11 }, { x: 3, y: 11 }],
+  muesca: [{ x: 2, y: 2 }, { x: 16, y: 2 }, { x: 16, y: 10 }, { x: 10, y: 10 }, { x: 9, y: 5 }, { x: 8, y: 10 }, { x: 2, y: 10 }],
+  cruzado: [{ x: 3, y: 2 }, { x: 14, y: 10 }, { x: 14, y: 2 }, { x: 3, y: 10 }]
+};
+const copiarPuntos = lista => lista.map(p => ({ ...p }));
+
+let esquinas = copiarPuntos(EJEMPLOS_TERRENO.pentagono);
+
+// En pantalla la y crece hacia abajo; en matemáticas, hacia arriba
+function aPantalla(p) {
+  return [p.x * CUADRO, lienzoTerreno.height - p.y * CUADRO];
+}
+
+// Del clic en pantalla al cruce de cuadrícula más cercano
+function aCuadro(clic) {
+  return {
+    x: limitar(Math.round(clic.x / CUADRO), 0, COLUMNAS),
+    y: limitar(Math.round((lienzoTerreno.height - clic.y) / CUADRO), 0, FILAS)
+  };
+}
+
+function linea(x1, y1, x2, y2, color, grosor) {
+  pincel.strokeStyle = color;
+  pincel.lineWidth = grosor;
+  pincel.beginPath();
+  pincel.moveTo(x1, y1);
+  pincel.lineTo(x2, y2);
+  pincel.stroke();
+}
+
+// Flechita en la mitad del lado: muestra en qué orden se recorren las esquinas
+function flecha(x1, y1, x2, y2, color) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const angulo = Math.atan2(y2 - y1, x2 - x1);
+  pincel.fillStyle = color;
+  pincel.beginPath();
+  pincel.moveTo(mx + 8 * Math.cos(angulo), my + 8 * Math.sin(angulo));
+  pincel.lineTo(mx + 7 * Math.cos(angulo + 2.5), my + 7 * Math.sin(angulo + 2.5));
+  pincel.lineTo(mx + 7 * Math.cos(angulo - 2.5), my + 7 * Math.sin(angulo - 2.5));
+  pincel.fill();
+}
+
+function dibujarCuadricula() {
+  const { width, height } = lienzoTerreno;
+  for (let x = 0; x <= width; x += CUADRO) linea(x, 0, x, height, '#e4ece8', 1);
+  for (let y = 0; y <= height; y += CUADRO) linea(0, y, width, y, '#e4ece8', 1);
+  pincel.fillStyle = '#7a9a94';
+  pincel.font = '10px system-ui';
+  for (let c = 2; c <= COLUMNAS; c += 2) pincel.fillText(c, c * CUADRO + 2, height - 3);
+  for (let f = 2; f <= FILAS; f += 2) pincel.fillText(f, 3, height - f * CUADRO - 3);
+}
+
+// Lados que se cruzan con otro que no es vecino (se marcan en rojo)
+function ladosEnConflicto(puntos) {
+  const n = puntos.length;
+  const malos = new Set();
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;   // primero y último son vecinos
+      if (seCruzan(puntos[i], puntos[i + 1], puntos[j], puntos[(j + 1) % n])) { malos.add(i); malos.add(j); }
+    }
+  }
+  return malos;
+}
+
+function dibujarTerreno(ladoResaltado = -1, relleno = false, conflictos = new Set()) {
+  pincel.clearRect(0, 0, lienzoTerreno.width, lienzoTerreno.height);
+  dibujarCuadricula();
+
+  if (relleno) {
+    pincel.fillStyle = '#f2b13455';
+    pincel.beginPath();
+    esquinas.forEach(p => pincel.lineTo(...aPantalla(p)));
+    pincel.fill();
+  }
+
+  esquinas.forEach((p, i) => {
+    const siguiente = esquinas[(i + 1) % esquinas.length];
+    const resaltado = i === ladoResaltado;
+    const malo = conflictos.has(i);
+    const color = malo ? '#c0152f' : resaltado ? '#d1495b' : '#c8641e';
+    pincel.setLineDash(malo ? [8, 6] : []);
+    linea(...aPantalla(p), ...aPantalla(siguiente), color, malo ? 4 : resaltado ? 6 : 2);
+    pincel.setLineDash([]);
+    if (esquinas.length > 1) flecha(...aPantalla(p), ...aPantalla(siguiente), color);
+  });
+
+  pincel.fillStyle = '#1c2033';
+  pincel.font = '12px system-ui';
+  esquinas.forEach((p, i) => {
+    const [x, y] = aPantalla(p);
+    pincel.beginPath();
+    pincel.arc(x, y, 5, 0, 2 * Math.PI);
+    pincel.fill();
+    pincel.fillText(`P${i + 1} (${p.x}, ${p.y})`, Math.min(x + 7, 690), Math.max(y - 7, 12));
+  });
+}
+
+// Tabla de esquinas con el producto cruz de cada lado
+function dibujarTablaEsquinas(lados, ladoResaltado) {
+  const n = esquinas.length;
+  if (n === 0) {
+    $('tablaEsquinas').textContent = 'Todavía no hay esquinas. Haz clic en el plano para marcarlas en orden.';
+    return;
+  }
+  const filas = esquinas.map((p, i) =>
+    `<tr class="${i === ladoResaltado ? 'activa' : ''}"><td>P${i + 1}</td><td>${p.x}</td><td>${p.y}</td>` +
+    `<td>${redondear(lados[i].cruz)}</td><td>${redondear(lados[i].suma)}</td>` +
+    `<td><button class="mini" data-quitar="${i}" title="Quitar esta esquina">×</button></td></tr>`
+  ).join('');
+  const total = lados[n - 1].suma;
+  const resumen = n >= 3
+    ? `<tr><td colspan="6">Suma total = ${redondear(total)} → área = |${redondear(total)}| / 2 = ${redondear(Math.abs(total) / 2)} cuadros</td></tr>` : '';
+  $('tablaEsquinas').innerHTML =
+    `<table><tr><th>Esquina</th><th>x</th><th>y</th><th>Cruz con la siguiente</th><th>Suma acumulada</th><th></th></tr>${filas}${resumen}</table>`;
+}
+
+// Calcula y muestra datos, avisos y tabla del terreno actual
+function actualizarDatosTerreno(ladoResaltado, conflictos) {
+  const n = esquinas.length;
+  const escala = Number($('escala').value);
+  const valido = esPoligonoSimple(esquinas);
+  const lados = n >= 1 ? areaPoligono(esquinas).lados : [];
+  const aviso = $('avisoTerreno');
+
+  if (n < 3) {
+    aviso.textContent = `Necesitas al menos 3 esquinas (tienes ${n}).`;
+    aviso.hidden = false;
+  } else if (!valido) {
+    aviso.textContent = conflictos.size
+      ? 'Los lados en rojo se cruzan: con lados cruzados el área no se puede calcular.'
+      : 'Hay esquinas repetidas o en línea que se encima: revisa los lados.';
+    aviso.hidden = false;
+  } else {
+    aviso.hidden = true;
+  }
+
+  if (valido && escala > 0) {
+    const { area } = areaPoligono(esquinas);
+    let perimetro = 0;
+    esquinas.forEach((p, i) => {
+      const q = esquinas[(i + 1) % n];
+      perimetro += Math.hypot(q.x - p.x, q.y - p.y);
+    });
+    const metros2 = area * escala * escala;
+    mostrarStats('statsTerreno', [
+      ['Área', redondear(area), 'cuadros'],
+      ['Área real', redondear(metros2) + ' m²', Number((metros2 / 10000).toFixed(4)) + ' hectáreas'],
+      ['Perímetro', redondear(perimetro * escala) + ' m'],
+      ['Esquinas', n],
+      ['Sentido', lados[n - 1].suma > 0 ? 'Antihorario' : 'Horario', 'suma ' + (lados[n - 1].suma > 0 ? 'positiva' : 'negativa')]
+    ]);
+  } else {
+    mostrarStats('statsTerreno', [
+      ['Área', '—', 'terreno no válido'], ['Área real', '—'], ['Perímetro', '—'], ['Esquinas', n], ['Sentido', '—']
+    ]);
+  }
+  dibujarTablaEsquinas(lados, ladoResaltado);
+}
+
+// Dibuja el terreno y actualiza todo lo demás
+function refrescarTerreno(lado = -1, relleno = false) {
+  const conflictos = ladosEnConflicto(esquinas);
+  dibujarTerreno(lado, relleno, conflictos);
+  actualizarDatosTerreno(lado, conflictos);
+}
+
+function avisarTerreno(texto) {
+  animar([{ texto, dibujar: () => refrescarTerreno() }]);
+}
+
+function agregarEsquina(punto) {
+  if (esquinas.length >= 30) return avisar('Máximo 30 esquinas.');
+  if (esquinas.some(e => e.x === punto.x && e.y === punto.y)) return avisarTerreno('Esa esquina ya existe.');
+  esquinas.push(punto);
+  avisarTerreno(`Esquina P${esquinas.length} agregada en (${punto.x}, ${punto.y}).`);
+}
+
+function calcularArea() {
+  const escala = Number($('escala').value);
+  if (!(escala > 0)) return avisarTerreno('La escala debe ser mayor que 0.');
+  if (!esPoligonoSimple(esquinas)) {
+    return avisarTerreno('Terreno no válido: necesita 3 o más esquinas y lados que no se crucen.');
+  }
+
+  const { area, lados } = areaPoligono(esquinas);
+  const n = esquinas.length;
+
+  const lista = lados.map(lado => ({
+    linea: 'suma += producto_cruz',
+    texto: `Lado P${lado.i + 1} → P${(lado.i + 1) % n + 1}: ` +
+      `${lado.a.x}×${lado.b.y} − ${lado.a.y}×${lado.b.x} = ${redondear(lado.cruz)}. ` +
+      `Suma acumulada: ${redondear(lado.suma)}.`,
+    dibujar: () => refrescarTerreno(lado.i)
+  }));
+
+  lista.push({
+    linea: 'return fabs(suma) / 2;',
+    texto: `Área = |${redondear(lados[n - 1].suma)}| / 2 = ${redondear(area)} cuadros. ` +
+      `Con ${escala} m por cuadro: ${redondear(area * escala * escala)} m².`,
+    dibujar: () => refrescarTerreno(-1, true)
+  });
+  animar(lista);
+}
+
+function cargarTerreno(clave) {
+  esquinas = copiarPuntos(EJEMPLOS_TERRENO[clave]);
+  avisarTerreno(clave === 'cruzado'
+    ? 'Terreno de lados cruzados: es una "corbata" y la fórmula no sirve.'
+    : 'Terreno cargado. Pulsa "Calcular área paso a paso".');
+}
+
+// Clic en el plano = nueva esquina. Arrastrar una esquina = moverla.
+let moviendo = null;
+function esquinaEn(clic) {
+  return esquinas.findIndex(p => {
+    const [x, y] = aPantalla(p);
+    return Math.hypot(x - clic.x, y - clic.y) < 12;
+  });
+}
+
+lienzoTerreno.onpointerdown = evento => {
+  const clic = posicionClic(lienzoTerreno, evento);
+  const i = esquinaEn(clic);
+  if (i === -1) return agregarEsquina(aCuadro(clic));
+  pausar();
+  moviendo = i;
+  lienzoTerreno.setPointerCapture(evento.pointerId);
+};
+lienzoTerreno.onpointermove = evento => {
+  const clic = posicionClic(lienzoTerreno, evento);
+  const cuadro = aCuadro(clic);
+  $('coordenada').textContent = `(${cuadro.x}, ${cuadro.y})`;
+  if (moviendo !== null) {
+    esquinas[moviendo] = cuadro;
+    refrescarTerreno();
+  } else {
+    lienzoTerreno.style.cursor = esquinaEn(clic) === -1 ? 'crosshair' : 'grab';
+  }
+};
+lienzoTerreno.onpointerup = () => {
+  if (moviendo === null) return;
+  const i = moviendo;
+  moviendo = null;
+  avisarTerreno(`P${i + 1} movida a (${esquinas[i].x}, ${esquinas[i].y}).`);
+};
+lienzoTerreno.onpointercancel = () => { moviendo = null; };
+lienzoTerreno.onpointerleave = () => { $('coordenada').textContent = ''; };
+
+$('fPunto').onsubmit = evento => {
+  evento.preventDefault();
+  agregarEsquina({ x: Number($('px').value), y: Number($('py').value) });
+};
+$('tablaEsquinas').onclick = evento => {
+  const boton = evento.target.closest('button[data-quitar]');
+  if (!boton) return;
+  const i = Number(boton.dataset.quitar);
+  esquinas.splice(i, 1);
+  avisarTerreno(`Se quitó la esquina P${i + 1}.`);
+};
+$('ejemploTerreno').onchange = () => cargarTerreno($('ejemploTerreno').value);
+$('escala').oninput = () => refrescarTerreno();
+$('calcular').onclick = calcularArea;
+$('deshacer').onclick = () => {
+  if (esquinas.length === 0) return avisar('No hay esquinas que quitar.');
+  esquinas.pop();
+  avisarTerreno('Se quitó la última esquina.');
+};
+$('limpiar').onclick = () => { esquinas = []; avisarTerreno('Marca las esquinas del terreno en orden.'); };
+
+function mostrarTerreno() {
+  avisarTerreno('Pulsa "Calcular área paso a paso" o marca tu propio terreno.');
+}
+</script>
+<script>
+// PESTAÑAS Y ATAJOS: muestra una sección y oculta las otras. Este archivo va al final.
+const alAbrir = { red: mostrarRed, lectura: calcularLectura, terreno: mostrarTerreno };
+
+function abrirPestana(pestana) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('activo', b.dataset.tab === pestana));
+  document.querySelectorAll('section').forEach(s => s.hidden = s.id !== pestana);
+  document.body.dataset.tema = pestana;   // cambia el color
+  guardar('pestana', pestana);
+  alAbrir[pestana]();
+}
+
+document.querySelectorAll('nav button').forEach(boton => {
+  boton.onclick = () => abrirPestana(boton.dataset.tab);
+});
+
+// Teclado: flechas = paso, espacio = reproducir, 1 2 3 = pestañas
+document.addEventListener('keydown', evento => {
+  if ($('ayuda').open || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+  const etiqueta = evento.target.tagName;
+  if (etiqueta === 'INPUT' || etiqueta === 'SELECT' || etiqueta === 'TEXTAREA') return;
+  if (etiqueta === 'BUTTON' && evento.key === ' ') return;     // el botón ya reacciona al espacio
+  const pestanas = { 1: 'red', 2: 'lectura', 3: 'terreno' };
+  if (evento.key === 'ArrowRight') pasoSiguiente();
+  else if (evento.key === 'ArrowLeft') pasoAnterior();
+  else if (evento.key === ' ') { evento.preventDefault(); reproducir(); }
+  else if (pestanas[evento.key]) abrirPestana(pestanas[evento.key]);
+});
+
+cargarRed('seis');
+const pestanaGuardada = leer('pestana');
+abrirPestana(alAbrir[pestanaGuardada] ? pestanaGuardada : 'red');
+</script>
+</body>
+</html>
