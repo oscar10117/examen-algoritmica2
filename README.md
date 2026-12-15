@@ -2,7 +2,7 @@
 
 Proyecto final de **Algorítmica II** (UPB): tres situaciones prácticas resueltas con algoritmos vistos en clase, con interfaz web, animaciones paso a paso y programas en C++.
 
-**Integrantes:** [Nombre 1], [Nombre 2]
+**Integrantes:** Oscar Lopez Vargas y Leandro Ayaviri
 
 **Demo en línea:** [https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/](https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/)
 
