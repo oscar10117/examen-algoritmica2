@@ -4,7 +4,7 @@ Proyecto final de **Algorítmica II** (UPB): tres situaciones prácticas resuelt
 
 **Integrantes:** Oscar Lopez Vargas y Leandro Ayaviri
 
-**Demo en línea:** [https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/](https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/)
+**Demo en línea:** https://github.com/oscar10117/examen-algoritmica2
 
 ## Los tres casos
 
